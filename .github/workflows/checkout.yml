@@ -1,0 +1,14 @@
+name: Checkout tests
+on: [push]
+permissions:
+  contents: read
+jobs:
+  shipping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Shipping rules
+        run: python3 -m unittest -v
