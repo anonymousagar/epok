@@ -37,6 +37,12 @@ async def fetch_ci_failure_logs(
         jobs = run.jobs()
         for job in jobs:
             if job.conclusion == "failure":
+                # Annotations are optional. Only include a short diagnostic excerpt
+                # from a repository whose operator opts in to model evaluation.
+                if os.getenv("EPOK_INCLUDE_ANNOTATIONS") == "1":
+                    check = repo.get_check_run(int(job.check_run_url.rsplit("/", 1)[1]))
+                    for entry in check.get_annotations()[:5]:
+                        error_trace_lines.append(f"{entry.path}:{entry.start_line} {entry.message[:500]}")
                 for step in job.steps:
                     if step.conclusion == "failure":
                         failed_steps.append(step.name)
@@ -48,7 +54,7 @@ async def fetch_ci_failure_logs(
 
     return {
         "run_id": run_id,
-        "head_branch": run.head_branch,
+        "head_branch": run.head_branch, "head_sha": run.head_sha, "workflow_id": run.workflow_id,
         "conclusion": run.conclusion,
         "error_trace": error_trace,
         "failed_steps": failed_steps,
@@ -116,3 +122,20 @@ Please analyze the failure trace and generate complete, repaired code for any fi
     return {patch.path: patch.content for patch in patches_output.patches}
 
 
+
+
+@activity.defn
+async def check_repair_run(repo_name: str, branch: str, sha: str, workflow_id: int) -> dict:
+    """Return only the newest run for this workflow and revision."""
+    import asyncio
+
+    def read():
+        with Github(auth=Auth.Token(os.environ["GITHUB_TOKEN"])) as gh:
+            repo = gh.get_repo(repo_name)
+            runs = repo.get_workflow(workflow_id).get_runs(branch=branch, head_sha=sha)
+            for run in runs:
+                if run.head_sha == sha and run.head_branch == branch:
+                    return {"id": run.id, "head_sha": run.head_sha, "conclusion": run.conclusion}
+            return {}
+
+    return await asyncio.to_thread(read)

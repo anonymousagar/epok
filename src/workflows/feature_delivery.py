@@ -86,7 +86,7 @@ class FeatureDeliveryLifecycleWorkflow:
         # Phase 4: Code Patch Generation, Branch Commit & GitHub PR Submission
         file_patches: Dict[str, str] = await workflow.execute_activity(
             generate_code_patches,
-            args=[spec_output, repo_context, {}],
+            args=[spec_output, repo_context, repo_context.get("sources", {})],
             start_to_close_timeout=timedelta(seconds=120),
             retry_policy=retry_policy,
         )

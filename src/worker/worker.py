@@ -1,3 +1,4 @@
+from temporalio.contrib.pydantic import pydantic_data_converter
 import asyncio
 import logging
 import os
@@ -13,7 +14,7 @@ from activities.github_activities import inspect_repo_context, commit_code_patch
 from activities.gemini_activities import generate_technical_spec
 from activities.slack_activities import dispatch_slack_spec_approval, update_slack_spec_status
 from activities.code_activities import generate_code_patches
-from activities.ci_activities import fetch_ci_failure_logs, generate_ci_repair_patches
+from activities.ci_activities import fetch_ci_failure_logs, generate_ci_repair_patches, check_repair_run
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("epok.worker")
@@ -25,7 +26,7 @@ async def run_worker() -> None:
     task_queue = os.getenv("EPOK_TASK_QUEUE", "epok-task-queue")
 
     logger.info(f"Connecting to Temporal server at {temporal_host} (namespace: {temporal_namespace})...")
-    client = await Client.connect(temporal_host, namespace=temporal_namespace)
+    client = await Client.connect(temporal_host, namespace=temporal_namespace, data_converter=pydantic_data_converter)
 
     worker = Worker(
         client,
@@ -47,7 +48,7 @@ async def run_worker() -> None:
             update_slack_spec_status,
             generate_code_patches,
             fetch_ci_failure_logs,
-            generate_ci_repair_patches,
+            generate_ci_repair_patches, check_repair_run,
         ],
     )
 
