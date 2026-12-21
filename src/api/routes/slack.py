@@ -1,3 +1,4 @@
+from temporalio.contrib.pydantic import pydantic_data_converter
 import hashlib
 import hmac
 import json
@@ -28,7 +29,7 @@ def verify_slack_signature(raw_body: bytes, timestamp: str, signature: str, secr
 async def get_temporal_client() -> Client:
     temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
     temporal_namespace = os.getenv("TEMPORAL_NAMESPACE", "default")
-    return await Client.connect(temporal_host, namespace=temporal_namespace)
+    return await Client.connect(temporal_host, namespace=temporal_namespace, data_converter=pydantic_data_converter)
 
 
 @router.post("", status_code=status.HTTP_200_OK)

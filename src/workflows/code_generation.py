@@ -21,6 +21,8 @@ class CodeGenerationWorkflow:
         base_branch: str = "main",
         existing_file_contents: Dict[str, str] = {}
     ) -> CodePatchResult:
+        # Older Temporal payloads with omitted optional arguments decode as dicts.
+        spec = SpecArchitectureOutput.model_validate(spec)
         retry_policy = RetryPolicy(
             initial_interval=timedelta(seconds=1),
             backoff_coefficient=2.0,

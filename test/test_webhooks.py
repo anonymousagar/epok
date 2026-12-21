@@ -108,7 +108,7 @@ def test_github_webhook_success(monkeypatch):
     monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
 
     payload = {
-        "action": "completed",
+        "action": "completed", "repository": {"full_name": "anonymousagar/epok"},
         "workflow_run": {
             "id": 99999,
             "name": "build",
@@ -143,9 +143,9 @@ def test_github_webhook_ci_failure_dispatch(monkeypatch):
     monkeypatch.setattr("api.routes.github.get_temporal_client", mock_get_client)
 
     payload = {
-        "action": "completed",
+        "action": "completed", "repository": {"full_name": "anonymousagar/epok"},
         "workflow_run": {
-            "id": 88888,
+            "id": 88888, "head_repository": {"full_name": "anonymousagar/epok"},
             "name": "build",
             "head_branch": "epok/lin-xyz",
             "conclusion": "failure",

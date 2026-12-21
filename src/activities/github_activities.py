@@ -29,6 +29,15 @@ async def inspect_repo_context(repo_name: str, branch: str = "main") -> Dict[str
         # Fallback to default branch if target branch tree lookup fails
         git_tree = repo.get_git_tree(repo.default_branch, recursive=True)
 
+    snapshot = repo.get_branch(branch).commit.sha
+    # Only explicitly configured files can be sent for repair or changed.
+    sources = {}
+    for path in os.getenv("EPOK_REPAIR_FILES", "").split(","):
+        path = path.strip()
+        if path and path.endswith((".py", ".js", ".ts", ".java", ".go")) and not path.startswith(".") and ".." not in path:
+            item = repo.get_contents(path, ref=snapshot)
+            if item.size <= 32000:
+                sources[path] = item.decoded_content.decode("utf-8")
     file_paths: List[str] = []
     manifests: Dict[str, str] = {}
     key_files = ["pyproject.toml", "package.json", "requirements.txt", "Dockerfile", "docker-compose.yml"]
@@ -47,7 +56,7 @@ async def inspect_repo_context(repo_name: str, branch: str = "main") -> Dict[str
 
     return {
         "repo_name": repo_name,
-        "default_branch": repo.default_branch,
+        "default_branch": repo.default_branch, "sources": sources, "sha": snapshot,
         "file_paths": file_paths[:500],  # Bound tree depth to protect prompt token limits
         "manifests": manifests,
     }
@@ -58,7 +67,7 @@ async def commit_code_patches(
     repo_name: str,
     branch_name: str,
     file_patches: Dict[str, str],
-    commit_message: str = ""
+    commit_message: str = "", expected_sha: str = ""
 ) -> str:
     """
     Creates a target feature branch (if it doesn't exist) and commits generated file patches.
@@ -75,6 +84,19 @@ async def commit_code_patches(
         repo = gh.get_repo(repo_name)
     except Exception as exc:
         raise ValueError(f"Failed to access GitHub repository '{repo_name}': {exc}")
+
+    if expected_sha:
+        from github import InputGitTreeElement
+        ref = repo.get_git_ref(f"heads/{branch_name}")
+        if ref.object.sha != expected_sha:
+            raise ValueError("Branch changed during repair")
+        parent = repo.get_git_commit(expected_sha)
+        elements = [InputGitTreeElement(path, "100644", "blob", content=body)
+                    for path, body in file_patches.items()]
+        tree = repo.create_git_tree(elements, parent.tree)
+        commit = repo.create_git_commit(commit_message, tree, [parent])
+        ref.edit(commit.sha, force=False)
+        return commit.sha
 
     # Ensure feature branch exists, creating it from default branch if needed
     try:

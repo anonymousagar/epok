@@ -13,3 +13,4 @@ __pycache__/
 
 # Epok specific / Env variables
 .env
+/run.json

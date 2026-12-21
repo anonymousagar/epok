@@ -1,3 +1,4 @@
+from temporalio.contrib.pydantic import pydantic_data_converter
 import hashlib
 import hmac
 import os
@@ -18,7 +19,7 @@ def verify_linear_signature(raw_body: bytes, signature: str, secret: str) -> boo
 async def get_temporal_client() -> Client:
     temporal_host = os.getenv("TEMPORAL_HOST", "localhost:7233")
     temporal_namespace = os.getenv("TEMPORAL_NAMESPACE", "default")
-    return await Client.connect(temporal_host, namespace=temporal_namespace)
+    return await Client.connect(temporal_host, namespace=temporal_namespace, data_converter=pydantic_data_converter)
 
 
 @router.post("", status_code=status.HTTP_202_ACCEPTED)

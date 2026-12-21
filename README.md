@@ -1,8 +1,8 @@
-# 🤖 Epok — Autonomous Multi-Agent Feature Delivery & Self-Healing Review Swarm
+# Production Issue Resolver
 
-> An enterprise-grade, event-driven multi-agent orchestration platform that autonomously converts Linear tickets into production-grade Pull Requests on GitHub, gated by interactive Slack human reviews and self-healing CI feedback loops.
+[See the checkout repair](https://atul-sagar.exquisiteshore512.chatgpt.site/resolver) · [Inspect the pull request](https://github.com/anonymousagar/epok/pull/1) · [Reproduce locally](demo/README.md)
 
----
+A Temporal workflow turns a ticket into a proposed change, waits for approval and checks a repair against a new CI run. The sample uses local Qwen inference and real GitHub Actions. The production adapters use Gemini, Slack and Linear.
 
 ## 📐 Architecture & System Overview
 

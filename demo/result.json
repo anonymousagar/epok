@@ -1,0 +1,29 @@
+{
+  "baseline": "test_express_above_threshold (test_shipping.CheckoutTests) ... FAIL\ntest_express_below_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_above_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_at_threshold (test_shipping.CheckoutTests) ... FAIL\ntest_standard_below_threshold (test_shipping.CheckoutTests) ... ok\n\n======================================================================\nFAIL: test_express_above_threshold (test_shipping.CheckoutTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"checkout/./test_shipping.py\", line 16, in test_express_above_threshold\n    self.assertEqual(shipping(65, True), 12)\nAssertionError: 0 != 12\n\n======================================================================\nFAIL: test_standard_at_threshold (test_shipping.CheckoutTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"checkout/./test_shipping.py\", line 10, in test_standard_at_threshold\n    self.assertEqual(shipping(50), 0)\nAssertionError: 5 != 0\n\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nFAILED (failures=2)\n",
+  "plan": "Change the comparison operator from `>` to `>=` in the `if` statement.",
+  "pr": "https://github.com/anonymousagar/epok/pull/1",
+  "result": {
+    "success": true,
+    "iteration": 1,
+    "logs": "Run 50821394803: test_express_above_threshold (test_shipping.CheckoutTests) ... FAIL\ntest_express_below_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_above_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_at_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_below_threshold (test_shipping.CheckoutTests) ... ok\n\n======================================================================\nFAIL: test_express_above_threshold (test_shipping.CheckoutTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"checkout/./test_shipping.py\", line 16, in test_express_above_threshold\n    self.assertEqual(shipping(65, True), 12)\nAssertionError: 0 != 12\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nFAILED (failures=1)\n\nCommitted c36abddd433b80736fd09af9b7f50f81f176cc1b\nRun 50821461887: success",
+    "error_trace": null
+  },
+  "runs": [
+    {
+      "head_sha": "b6a16f9fd8524bd04d7c21e07032203b683f14ef",
+      "head_branch": "epok/shop-42",
+      "id": 50821394803,
+      "workflow_id": 1,
+      "conclusion": "failure",
+      "error_trace": "test_express_above_threshold (test_shipping.CheckoutTests) ... FAIL\ntest_express_below_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_above_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_at_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_below_threshold (test_shipping.CheckoutTests) ... ok\n\n======================================================================\nFAIL: test_express_above_threshold (test_shipping.CheckoutTests)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"checkout/./test_shipping.py\", line 16, in test_express_above_threshold\n    self.assertEqual(shipping(65, True), 12)\nAssertionError: 0 != 12\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nFAILED (failures=1)\n"
+    },
+    {
+      "head_sha": "c36abddd433b80736fd09af9b7f50f81f176cc1b",
+      "head_branch": "epok/shop-42",
+      "id": 50821461887,
+      "workflow_id": 1,
+      "conclusion": "success",
+      "error_trace": "test_express_above_threshold (test_shipping.CheckoutTests) ... ok\ntest_express_below_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_above_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_at_threshold (test_shipping.CheckoutTests) ... ok\ntest_standard_below_threshold (test_shipping.CheckoutTests) ... ok\n\n----------------------------------------------------------------------\nRan 5 tests in 0.000s\n\nOK\n"
+    }
+  ]
+}
